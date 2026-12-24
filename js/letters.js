@@ -30,25 +30,25 @@
 
         panel.innerHTML = `
             <div class="letters-heading">
-                <div><h2>Our letters</h2><p>A little place for the words we want to keep.</p></div>
-                <button class="letters-compose" id="compose-letter">Write a letter</button>
+                <div><h2>Nuestras cartas</h2><p>Un lugar para guardar las palabras que queremos conservar.</p></div>
+                <button class="letters-compose" id="compose-letter">Escribir una carta</button>
             </div>
             <div class="letters-tabs">
-                <button class="active" data-tab="inbox">Inbox</button>
-                <button data-tab="sent">Sent</button>
+                <button class="active" data-tab="inbox">Recibidas</button>
+                <button data-tab="sent">Enviadas</button>
             </div>
-            <div id="letters-list"><p>Loading letters...</p></div>
+            <div id="letters-list"><p>Cargando cartas...</p></div>
         `;
 
         if (!client) {
             document.getElementById('letters-list').innerHTML =
-                '<p>Supabase is not connected. Please refresh the page.</p>';
+                '<p>No hay conexión con Supabase. Actualiza la página.</p>';
             return;
         }
 
         if (!currentUser) {
             document.getElementById('letters-list').innerHTML =
-                '<p>Your session is still loading. Please close this window and try again.</p>';
+                '<p>Tu sesión todavía está cargando. Cierra esta ventana e inténtalo de nuevo.</p>';
             return;
         }
 
@@ -67,7 +67,7 @@
     async function loadLetters(tab) {
         const list = document.getElementById('letters-list');
         if (!list) return;
-        list.innerHTML = '<p>Loading letters...</p>';
+        list.innerHTML = '<p>Cargando cartas...</p>';
 
         const column = tab === 'inbox' ? 'recipient_id' : 'sender_id';
         const { data, error } = await client.from('letters').select('*')
@@ -75,13 +75,13 @@
 
         if (error) {
             console.error('Letters load error:', error);
-            list.innerHTML = '<p>Letters could not be loaded.</p>';
+            list.innerHTML = '<p>No se pudieron cargar las cartas.</p>';
             return;
         }
 
         if (!data?.length) {
             list.innerHTML = `<div class="letters-empty"><span>♡</span><p>${
-                tab === 'inbox' ? 'Your inbox is empty.' : 'You have not sent any letters yet.'
+                tab === 'inbox' ? 'Tu buzón está vacío.' : 'Todavía no has enviado cartas.'
             }</p></div>`;
             return;
         }
@@ -91,12 +91,12 @@
             return `
                 <button class="letter-item" data-letter-id="${escapeHTML(letter.id)}">
                     <div class="letter-item-top">
-                        <strong>${escapeHTML(USERS[otherId] || 'Unknown')}</strong>
+                        <strong>${escapeHTML(USERS[otherId] || 'Desconocido')}</strong>
                         <span class="letter-date">${formatDate(letter.created_at)}</span>
                     </div>
                     <div class="letter-item-bottom">
                         <span>${escapeHTML(letter.title)}</span>
-                        ${tab === 'inbox' && !letter.read_at ? '<span class="letter-unread">NEW</span>' : ''}
+                        ${tab === 'inbox' && !letter.read_at ? '<span class="letter-unread">NUEVA</span>' : ''}
                     </div>
                 </button>`;
         }).join('');
@@ -111,16 +111,16 @@
 
     function showComposer() {
         content().innerHTML = `
-            <button class="letters-back" id="letters-back">← Back to letters</button>
-            <h2 class="composer-title">Write a letter</h2>
+            <button class="letters-back" id="letters-back">← Volver a las cartas</button>
+            <h2 class="composer-title">Escribir una carta</h2>
             <form id="letter-form" class="letter-form">
-                <label for="letter-title">TITLE</label>
-                <input id="letter-title" maxlength="100" placeholder="A little something..." required>
-                <label for="letter-content">YOUR LETTER</label>
+                <label for="letter-title">TÍTULO</label>
+                <input id="letter-title" maxlength="100" placeholder="Algo especial..." required>
+                <label for="letter-content">TU CARTA</label>
                 <textarea id="letter-content" rows="9" maxlength="10000"
-                    placeholder="Write whatever is on your mind..." required></textarea>
+                    placeholder="Escribe lo que quieras decir..." required></textarea>
                 <p id="letter-error" class="letter-error" role="alert"></p>
-                <button type="submit" id="send-letter">Send letter</button>
+                <button type="submit" id="send-letter">Enviar carta</button>
             </form>`;
         document.getElementById('letters-back').addEventListener('click', render);
         document.getElementById('letter-form').addEventListener('submit', sendLetter);
@@ -131,7 +131,7 @@
         const button = document.getElementById('send-letter');
         const errorBox = document.getElementById('letter-error');
         button.disabled = true;
-        button.textContent = 'Sending...';
+        button.textContent = 'Enviando...';
         errorBox.textContent = '';
 
         const title = document.getElementById('letter-title').value.trim();
@@ -139,9 +139,9 @@
         const recipientId = Object.keys(USERS).find(id => id !== currentUser.id);
 
         if (!recipientId || !title || !body) {
-            errorBox.textContent = 'Please complete both fields.';
+            errorBox.textContent = 'Completa los dos campos.';
             button.disabled = false;
-            button.textContent = 'Send letter';
+            button.textContent = 'Enviar carta';
             return;
         }
 
@@ -154,16 +154,16 @@
 
         if (error) {
             console.error('Letter send error:', error);
-            errorBox.textContent = 'Your letter could not be sent. Please try again.';
+            errorBox.textContent = 'No se pudo enviar tu carta. Inténtalo de nuevo.';
             button.disabled = false;
-            button.textContent = 'Send letter';
+            button.textContent = 'Enviar carta';
             return;
         }
 
         content().innerHTML = `
             <div class="letter-success">
-                <span>♡</span><h2>Letter sent.</h2>
-                <p>Your words are on their way.</p>
+                <span>♡</span><h2>Carta enviada.</h2>
+                <p>Tus palabras ya están de camino.</p>
                 <button id="return-letters">Back to letters</button>
             </div>`;
         document.getElementById('return-letters').addEventListener('click', render);
@@ -179,9 +179,9 @@
 
         const otherId = tab === 'inbox' ? letter.sender_id : letter.recipient_id;
         content().innerHTML = `
-            <button class="letters-back" id="letters-back">← Back to letters</button>
+            <button class="letters-back" id="letters-back">← Volver a las cartas</button>
             <article class="letter-reading">
-                <p class="letter-sender">${tab === 'inbox' ? 'FROM' : 'TO'} ${escapeHTML(USERS[otherId] || 'Unknown')}</p>
+                <p class="letter-sender">${tab === 'inbox' ? 'DE' : 'PARA'} ${escapeHTML(USERS[otherId] || 'Desconocido')}</p>
                 <h2>${escapeHTML(letter.title)}</h2>
                 <p class="letter-reading-date">${formatDate(letter.created_at)}</p>
                 <div class="letter-divider"></div>
