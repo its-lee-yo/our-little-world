@@ -60,13 +60,17 @@ async function initializeDesktop() {
         .eq('user_id', currentUser.id)
         .maybeSingle();
 
-    if (profileError || !profile) {
-        await client.auth.signOut();
-        window.location.replace('login.html');
-        return;
+    // A profile SELECT can return no row when RLS does not permit it.
+    // Keep the valid Auth session; the known account email determines the UI identity.
+    if (profileError) {
+        console.warn('No se pudo leer el perfil (se mantiene la sesión):', profileError.message);
     }
 
-    currentProfile = profile;
+    currentProfile = profile || {
+        user_id: currentUser.id,
+        display_name: '',
+        role: 'user'
+    };
 
     // La identidad visual se determina por el correo autenticado.
     // No cerramos la sesión por una discrepancia de UID: el acceso ya está
@@ -84,14 +88,14 @@ async function initializeDesktop() {
     };
 
     const identity = knownAccounts[normalizedEmail] || {
-        name: profile.display_name || 'invitado/a',
+        name: currentProfile.display_name || 'invitado/a',
         greeting: 'Bienvenido/a'
     };
 
     document.getElementById('welcome-name').textContent =
         `${identity.greeting}, ${identity.name}.`;
 
-    if (profile.role === 'admin') {
+    if (currentProfile.role === 'admin') {
         document.getElementById('admin-link').hidden = false;
     }
 
