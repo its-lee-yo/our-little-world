@@ -14,19 +14,22 @@ async function checkExistingSession() {
 }
 
 async function verifyAccess(user) {
-    const { data: profile, error } = await supabaseClient
-        .from('profiles')
-        .select('user_id, display_name, role')
-        .eq('user_id', user.id)
-        .maybeSingle();
+    const allowedEmails = [
+        'leo04ru@icloud.com',
+        'rubipromax0102@gmail.com'
+    ];
 
-    if (error || !profile) {
+    const email = (user.email || '').trim().toLowerCase();
+
+    if (!allowedEmails.includes(email)) {
         await supabaseClient.auth.signOut();
-        errorMessage.textContent = 'No tienes permiso para entrar a este espacio.';
+        errorMessage.textContent = 'Esta cuenta no tiene acceso a nuestro espacio.';
         return false;
     }
 
-    window.location.href = 'index.html';
+    // Authentication is confirmed by Supabase Auth. Do not block entry
+    // because a profile SELECT is temporarily hidden by an RLS policy.
+    window.location.replace('index.html');
     return true;
 }
 
