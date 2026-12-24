@@ -68,15 +68,26 @@ async function initializeDesktop() {
 
     currentProfile = profile;
 
-    // Use the verified Supabase Auth UID as the source of identity.
-    // This avoids swapped or outdated display_name values in profiles.
-    const displayNames = {
-        'c101f0b2-2d18-4387-9b9d-48cf9aceb3fa': 'Leito',
-        'e6727462-6b6f-4682-89db-fed01a295d2c': 'Rubi'
+    // Determine the display identity from the exact authenticated email first,
+    // then fall back to the verified Auth UID.
+    const normalizedEmail = (currentUser.email || '').trim().toLowerCase();
+    const identityByEmail = {
+        'leo04ru@icloud.com': { name: 'Leito', greeting: 'Bienvenido' }
     };
-    const correctName = displayNames[currentUser.id] || profile.display_name || 'friend';
+    const identityById = {
+        'c101f0b2-2d18-4387-9b9d-48cf9aceb3fa': { name: 'Leito', greeting: 'Bienvenido' },
+        'e6727462-6b6f-4682-89db-fed01a295d2c': { name: 'Rubi', greeting: 'Bienvenida' }
+    };
+
+    const identity = identityByEmail[normalizedEmail] || identityById[currentUser.id] || {
+        name: profile.display_name || 'invitado/a',
+        greeting: 'Bienvenido/a'
+    };
+
     document.getElementById('welcome-name').textContent =
-        `Bienvenido/a a casa, ${correctName}.`;
+        identity.name === 'Leito' || identity.name === 'Rubi'
+            ? `${identity.greeting}, ${identity.name}.`
+            : `${identity.greeting} a casa, ${identity.name}.`;
 
     if (profile.role === 'admin') {
         document.getElementById('admin-link').hidden = false;
