@@ -1,1 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <title>OUR LITTLE WORLD</title>
+
+    <link rel="stylesheet" href="css/desktop.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js"></script>
+    <script src="js/desktop.js" defer></script>
+</head>
+
+<body>
+
+    <div class="desktop">
+
+        <header class="desktop-header">
+            <div class="desktop-brand">OUR LITTLE WORLD</div>
+            <div class="desktop-date" id="desktop-date"></div>
+        </header>
+
+        <main class="desktop-area">
+
+            <div class="welcome">
+                <p class="welcome-small">a little place for us</p>
+                <h1 id="welcome-name">Welcome home.</h1>
+                <p>just you, me and our little world.</p>
+            </div>
+
+            <div class="desktop-icons">
+
+                <button class="app-icon" data-app="letters">
+                    <span class="icon-box">✉</span>
+                    <span>Letters</span>
+                </button>
+
+                <button class="app-icon" data-app="memories">
+                    <span class="icon-box">▧</span>
+                    <span>Memories</span>
+                </button>
+
+                <button class="app-icon" data-app="board">
+                    <span class="icon-box">▤</span>
+                    <span>Our Board</span>
+                </button>
+
+                <button class="app-icon" data-app="daily">
+                    <span class="icon-box">♡</span>
+                    <span>Daily Wall</span>
+                </button>
+
+            </div>
+
+            <section class="app-window" id="app-window" hidden>
+
+                <header class="app-window-header">
+                    <span id="window-title">Application</span>
+
+                    <button id="close-window" aria-label="Close window">
+                        ×
+                    </button>
+                </header>
+
+                <div class="app-window-content" id="window-content">
+                </div>
+
+            </section>
+
+        </main>
+
+        <footer class="taskbar">
+
+            <button class="start-button" id="start-button">
+                ♡ OUR WORLD
+            </button>
+
+            <div class="taskbar-center">
+                <span id="taskbar-status">connected</span>
+            </div>
+
+            <div class="taskbar-right">
+                <button id="notification-button" title="Notifications">
+                    ♧ <span id="notification-count">0</span>
+                </button>
+
+                <div class="clock" id="desktop-clock"></div>
+
+                <button id="logout-button">Log out</button>
+            </div>
+
+        </footer>
+
+        <div class="start-menu" id="start-menu" hidden>
+            <div class="start-menu-title">OUR LITTLE WORLD</div>
+            <button data-app="letters">Letters</button>
+            <button data-app="memories">Memories</button>
+            <button data-app="board">Our Board</button>
+            <button data-app="daily">Daily Wall</button>
+            <a href="admin.html" id="admin-link" hidden>Administration</a>
+        </div>
+
+    </div>
+
+</body>
+</html>
