@@ -150,6 +150,11 @@ function openApplication(appName) {
         return;
     }
 
+    if (appName === 'daily' && window.DailyApp) {
+        window.DailyApp.render();
+        return;
+    }
+
     windowContent.innerHTML = `
         <h2>${app.heading}</h2>
         <p>${app.description}</p>
