@@ -1,0 +1,35 @@
+/* NUESTRO TABLÓN */
+.board-heading{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:18px}
+.board-heading h2{margin-bottom:5px}
+.board-heading p{font-size:11px}
+.board-primary{background:#242024;color:#fffafa;border:1px solid #242024;padding:10px 15px;font-size:11px}
+.board-primary:hover{background:#b8758d;border-color:#b8758d}
+.board-primary:disabled{opacity:.55;cursor:wait}
+.board-filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px}
+.board-filters button{border:1px solid #d8c6cd;background:#fffafa;color:#777078;padding:7px 11px;font-size:10px}
+.board-filters button.active{background:#f1dce3;color:#242024;border-color:#b8758d}
+.board-form{display:flex;flex-direction:column;padding:17px;margin-bottom:20px;background:#f7e9ed;border:1px solid #ead9df}
+.board-form label{font-size:10px;font-weight:700;letter-spacing:1px;margin:12px 0 7px}
+.board-form input,.board-form textarea,.board-form select{width:100%;padding:10px;border:1px solid #d8c6cd;background:#fffafa;font:12px 'DM Sans',sans-serif;color:#242024}
+.board-form small{font-size:10px;color:#777078}
+.board-form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:12px}
+.board-form-actions button{padding:9px 14px;font-size:11px}
+.board-secondary{border:1px solid #d8c6cd;background:#fffafa;color:#242024}
+.board-error{color:#a33b58!important;margin-top:8px}
+.board-list{display:flex;flex-direction:column;gap:11px}
+.board-card{border:1px solid #ead9df;background:#fffafa;padding:14px 15px}
+.board-card.is-completed{opacity:.66;background:#faf5f6}
+.board-card-top,.board-card-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.board-type{font-size:9px;letter-spacing:.7px;text-transform:uppercase;padding:5px 8px;background:#f7e9ed;color:#8c5368}
+.type-complaint{background:#eee8eb;color:#66545d}
+.type-request{background:#f5e8f0;color:#925b79}
+.board-card time{font-size:10px;color:#777078}
+.board-card h3{font:500 17px 'Playfair Display',serif;margin:12px 0 5px}
+.board-card>p{font-size:12px;color:#777078;white-space:pre-wrap;overflow-wrap:anywhere}
+.board-card-bottom{margin-top:14px;padding-top:10px;border-top:1px solid #f0e5e9}
+.board-state{font-size:10px;color:#777078}
+.board-toggle{border:1px solid #d8c6cd;background:transparent;color:#7e4c60;padding:7px 9px;font-size:10px}
+.board-toggle:hover{background:#f7e9ed}
+.board-empty{text-align:center;padding:30px 10px;color:#777078;font-size:12px}
+.board-empty span{display:block;color:#b8758d;font:32px 'Playfair Display',serif;margin-bottom:8px}
+@media(max-width:600px){.board-heading{align-items:flex-start;flex-direction:column}.board-heading .board-primary{width:100%}.board-card-bottom{align-items:flex-start;flex-direction:column}.board-toggle{width:100%}}
