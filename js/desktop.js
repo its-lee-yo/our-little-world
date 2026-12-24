@@ -1,1 +1,262 @@
+/* ==========================================
+   OUR LITTLE WORLD
+   DESKTOP
+   ========================================== */
 
+const client = window.supabaseClient;
+
+let currentUser = null;
+let currentProfile = null;
+let notificationChannel = null;
+
+const appWindow = document.getElementById('app-window');
+const windowTitle = document.getElementById('window-title');
+const windowContent = document.getElementById('window-content');
+
+const applications = {
+    letters: {
+        title: 'Letters',
+        heading: 'Our letters',
+        description: 'A place for the words we want to keep.'
+    },
+
+    memories: {
+        title: 'Memories',
+        heading: 'Our memories',
+        description: 'Little moments worth remembering.'
+    },
+
+    board: {
+        title: 'Our Board',
+        heading: 'Our little board',
+        description: 'Tasks, requests and things we want to talk about.'
+    },
+
+    daily: {
+        title: 'Daily Wall',
+        heading: 'A message for today',
+        description: 'Little messages, just for us.'
+    }
+};
+
+/* AUTHENTICATION */
+
+async function initializeDesktop() {
+    const { data: { session }, error } =
+        await client.auth.getSession();
+
+    if (error || !session) {
+        window.location.replace('login.html');
+        return;
+    }
+
+    currentUser = session.user;
+
+    const { data: profile, error: profileError } = await client
+        .from('profiles')
+        .select('user_id, display_name, role')
+        .eq('user_id', currentUser.id)
+        .maybeSingle();
+
+    if (profileError || !profile) {
+        await client.auth.signOut();
+        window.location.replace('login.html');
+        return;
+    }
+
+    currentProfile = profile;
+
+    document.getElementById('welcome-name').textContent =
+        `Welcome home, ${profile.display_name}.`;
+
+    if (profile.role === 'admin') {
+        document.getElementById('admin-link').hidden = false;
+    }
+
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+
+    await updateNotifications();
+    subscribeToNotifications();
+}
+
+/* CLOCK */
+
+function updateDateTime() {
+    const now = new Date();
+
+    document.getElementById('desktop-clock').textContent =
+        now.toLocaleTimeString('en-GB', {
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+
+    document.getElementById('desktop-date').textContent =
+        now.toLocaleDateString('en-GB', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+        });
+}
+
+/* APPLICATION WINDOWS */
+
+function openApplication(appName) {
+    const app = applications[appName];
+
+    if (!app) return;
+
+    windowTitle.textContent = app.title;
+
+    windowContent.innerHTML = `
+        <h2>${app.heading}</h2>
+        <p>${app.description}</p>
+    `;
+
+    appWindow.hidden = false;
+    document.getElementById('start-menu').hidden = true;
+}
+
+document.querySelectorAll('[data-app]').forEach(button => {
+    button.addEventListener('click', () => {
+        openApplication(button.dataset.app);
+    });
+});
+
+document.getElementById('close-window').addEventListener('click', () => {
+    appWindow.hidden = true;
+});
+
+/* START MENU */
+
+document.getElementById('start-button').addEventListener('click', () => {
+    const menu = document.getElementById('start-menu');
+    menu.hidden = !menu.hidden;
+});
+
+/* NOTIFICATIONS */
+
+async function updateNotifications() {
+    const { count, error } = await client
+        .from('notifications')
+        .select('*', { count: 'exact', head: true })
+        .eq('recipient_id', currentUser.id)
+        .is('read_at', null);
+
+    if (error) {
+        console.error('Notification error:', error);
+        return;
+    }
+
+    document.getElementById('notification-count').textContent =
+        count || 0;
+}
+
+function subscribeToNotifications() {
+    notificationChannel = client
+        .channel('user-notifications-' + currentUser.id)
+        .on(
+            'postgres_changes',
+            {
+                event: 'INSERT',
+                schema: 'public',
+                table: 'notifications',
+                filter: `recipient_id=eq.${currentUser.id}`
+            },
+            () => {
+                updateNotifications();
+            }
+        )
+        .subscribe();
+}
+
+document.getElementById('notification-button')
+    .addEventListener('click', async () => {
+
+        const { data, error } = await client
+            .from('notifications')
+            .select('id, title, body, created_at, read_at')
+            .eq('recipient_id', currentUser.id)
+            .order('created_at', { ascending: false })
+            .limit(30);
+
+        if (error) {
+            openApplication('daily');
+            windowTitle.textContent = 'Notifications';
+            windowContent.innerHTML =
+                '<p>Could not load notifications.</p>';
+            return;
+        }
+
+        windowTitle.textContent = 'Notifications';
+
+        if (!data || data.length === 0) {
+            windowContent.innerHTML = `
+                <h2>Your inbox is empty.</h2>
+                <p>There are no notifications yet.</p>
+            `;
+        } else {
+            windowContent.innerHTML = `
+                <h2>Your notifications</h2>
+                <div class="notification-list">
+                    ${data.map(item => `
+                        <article style="
+                            padding: 13px 0;
+                            border-bottom: 1px solid #ead9df;
+                            opacity: ${item.read_at ? '0.6' : '1'};
+                        ">
+                            <strong>${escapeHTML(item.title)}</strong>
+                            <p>${escapeHTML(item.body || '')}</p>
+                            <small>
+                                ${new Date(item.created_at)
+                                    .toLocaleDateString('en-GB')}
+                            </small>
+                        </article>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        appWindow.hidden = false;
+
+        const unreadIds = data
+            .filter(item => !item.read_at)
+            .map(item => item.id);
+
+        if (unreadIds.length > 0) {
+            await client
+                .from('notifications')
+                .update({ read_at: new Date().toISOString() })
+                .in('id', unreadIds)
+                .eq('recipient_id', currentUser.id);
+
+            await updateNotifications();
+        }
+    });
+
+/* HTML ESCAPE */
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+    })[character]);
+}
+
+/* LOGOUT */
+
+document.getElementById('logout-button').addEventListener('click', async () => {
+    if (notificationChannel) {
+        await client.removeChannel(notificationChannel);
+    }
+
+    await client.auth.signOut();
+    window.location.replace('login.html');
+});
+
+/* START */
+
+initializeDesktop();
