@@ -39,7 +39,7 @@
     async function loadMemories() {
         const grid = document.getElementById('memories-grid');
         const { data, error } = await client.from('memories')
-            .select('id,title,description,file_path,mime_type,created_by,created_at')
+            .select('id,title,description,storage_path,media_type,author_id,created_at')
             .order('created_at', { ascending:false });
         if (error) {
             console.error('Memories:', error);
@@ -49,7 +49,7 @@
         memories = [];
         for (const item of (data || [])) {
             const { data: signed, error: signedError } = await client.storage
-                .from(BUCKET).createSignedUrl(item.file_path, 3600);
+                .from(BUCKET).createSignedUrl(item.storage_path, 3600);
             if (signedError) {
                 console.error('Storage signed URL:', signedError);
                 continue;
@@ -63,7 +63,7 @@
         grid.innerHTML = memories.map((item, index) => `
             <button class="memory-card" data-index="${index}" aria-label="Abrir ${escapeHTML(item.title)}">
                 <span class="memory-thumb">
-                    ${item.mime_type.startsWith('video/')
+                    ${String(item.media_type).startsWith('video/')
                         ? '<span class="memory-play">▶</span><span class="memory-video-label">VÍDEO</span>'
                         : `<img src="${item.url}" alt="">`}
                 </span>
@@ -128,7 +128,7 @@
             return;
         }
         const { error: insertError } = await client.from('memories').insert({
-            title, description, file_path:path, mime_type:file.type, created_by:window.currentUser.id
+            title, description, storage_path:path, media_type:file.type, author_id:window.currentUser.id
         });
         if (insertError) {
             console.error('Memory record:', insertError);
@@ -148,7 +148,7 @@
         if (!memories.length) return;
         viewerIndex = (index + memories.length) % memories.length;
         const item = memories[viewerIndex];
-        const media = item.mime_type.startsWith('video/')
+        const media = String(item.media_type).startsWith('video/')
             ? `<video src="${item.url}" controls autoplay playsinline></video>`
             : `<img src="${item.url}" alt="${escapeHTML(item.title)}">`;
         document.getElementById('viewer-content').innerHTML = `
