@@ -8,6 +8,7 @@ const client = window.supabaseClient;
 let currentUser = null;
 let currentProfile = null;
 let notificationChannel = null;
+window.currentUser = null;
 
 const appWindow = document.getElementById('app-window');
 const windowTitle = document.getElementById('window-title');
@@ -51,6 +52,7 @@ async function initializeDesktop() {
     }
 
     currentUser = session.user;
+    window.currentUser = currentUser;
 
     const { data: profile, error: profileError } = await client
         .from('profiles')
@@ -103,18 +105,21 @@ function updateDateTime() {
 
 function openApplication(appName) {
     const app = applications[appName];
-
     if (!app) return;
 
     windowTitle.textContent = app.title;
+    appWindow.hidden = false;
+    document.getElementById('start-menu').hidden = true;
+
+    if (appName === 'letters' && window.LettersApp) {
+        window.LettersApp.render();
+        return;
+    }
 
     windowContent.innerHTML = `
         <h2>${app.heading}</h2>
         <p>${app.description}</p>
     `;
-
-    appWindow.hidden = false;
-    document.getElementById('start-menu').hidden = true;
 }
 
 document.querySelectorAll('[data-app]').forEach(button => {
