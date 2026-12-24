@@ -16,27 +16,27 @@ const windowContent = document.getElementById('window-content');
 
 const applications = {
     letters: {
-        title: 'Letters',
-        heading: 'Our letters',
-        description: 'A place for the words we want to keep.'
+        title: 'Cartas',
+        heading: 'Nuestras cartas',
+        description: 'Un lugar para guardar las palabras que queremos conservar.'
     },
 
     memories: {
-        title: 'Memories',
-        heading: 'Our memories',
-        description: 'Little moments worth remembering.'
+        title: 'Recuerdos',
+        heading: 'Nuestros recuerdos',
+        description: 'Pequeños momentos que queremos recordar.'
     },
 
     board: {
-        title: 'Our Board',
-        heading: 'Our little board',
-        description: 'Tasks, requests and things we want to talk about.'
+        title: 'Nuestro tablón',
+        heading: 'Nuestro pequeño tablón',
+        description: 'Tareas, peticiones y cosas de las que queremos hablar.'
     },
 
     daily: {
-        title: 'Daily Wall',
-        heading: 'A message for today',
-        description: 'Little messages, just for us.'
+        title: 'Muro diario',
+        heading: 'Un mensaje para hoy',
+        description: 'Pequeños mensajes para nosotros.'
     }
 };
 
@@ -76,7 +76,7 @@ async function initializeDesktop() {
     };
     const correctName = displayNames[currentUser.id] || profile.display_name || 'friend';
     document.getElementById('welcome-name').textContent =
-        `Welcome home, ${correctName}.`;
+        `Bienvenido/a a casa, ${correctName}.`;
 
     if (profile.role === 'admin') {
         document.getElementById('admin-link').hidden = false;
@@ -209,7 +209,7 @@ document.getElementById('notification-button')
             `;
         } else {
             windowContent.innerHTML = `
-                <h2>Your notifications</h2>
+                <h2>Tus notificaciones</h2>
                 <div class="notification-list">
                     ${data.map(item => `
                         <article style="
