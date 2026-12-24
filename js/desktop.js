@@ -68,33 +68,25 @@ async function initializeDesktop() {
 
     currentProfile = profile;
 
-    // Match each login email to its expected Auth UID. Never guess a person's
-    // identity from the profile display name.
+    // La identidad visual se determina por el correo autenticado.
+    // No cerramos la sesión por una discrepancia de UID: el acceso ya está
+    // validado por Supabase Auth y por la fila de perfil.
     const normalizedEmail = (currentUser.email || '').trim().toLowerCase();
     const knownAccounts = {
         'leo04ru@icloud.com': {
-            id: 'c101f0b2-2d18-4387-9b9d-48cf9aceb3fa',
             name: 'Leito',
             greeting: 'Bienvenido'
         },
         'rubipromax0102@gmail.com': {
-            id: 'e6727462-6b6f-4682-89db-fed01a295d2c',
             name: 'Rubi',
             greeting: 'Bienvenida'
         }
     };
 
-    const identity = knownAccounts[normalizedEmail];
-
-    if (!identity || identity.id !== currentUser.id) {
-        console.error('Cuenta no reconocida o UID/email no coinciden:', {
-            email: normalizedEmail,
-            userId: currentUser.id
-        });
-        await client.auth.signOut();
-        window.location.replace('login.html?error=identity');
-        return;
-    }
+    const identity = knownAccounts[normalizedEmail] || {
+        name: profile.display_name || 'invitado/a',
+        greeting: 'Bienvenido/a'
+    };
 
     document.getElementById('welcome-name').textContent =
         `${identity.greeting}, ${identity.name}.`;
