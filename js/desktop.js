@@ -140,6 +140,11 @@ function openApplication(appName) {
         return;
     }
 
+    if (appName === 'memories' && window.MemoriesApp) {
+        window.MemoriesApp.render();
+        return;
+    }
+
     windowContent.innerHTML = `
         <h2>${app.heading}</h2>
         <p>${app.description}</p>
