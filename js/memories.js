@@ -19,7 +19,7 @@
         root.innerHTML = `
             <div class="memories-head">
                 <div><h2>Nuestros recuerdos</h2><p>Pequeños momentos que queremos conservar.</p></div>
-                <button class="memory-add" id="memory-add">Añadir recuerdo</button>
+                <button class="memory-add" id="memory-add">Agregar recuerdo</button>
             </div>
             <div id="memory-form-wrap"></div>
             <div class="memories-grid" id="memories-grid"><p class="memory-status">Cargando recuerdos...</p></div>
@@ -43,7 +43,7 @@
             .order('created_at', { ascending:false });
         if (error) {
             console.error('Memories:', error);
-            grid.innerHTML = '<p class="memory-status">No se pudieron cargar los recuerdos. Comprueba que ejecutaste memories.sql.</p>';
+            grid.innerHTML = '<p class="memory-status">No se pudieron cargar los recuerdos. Revisa que hayas ejecutado memories.sql.</p>';
             return;
         }
         memories = [];
@@ -57,13 +57,13 @@
             memories.push({ ...item, url:signed.signedUrl });
         }
         if (!memories.length) {
-            grid.innerHTML = '<div class="memory-empty"><span>♡</span><p>Aún no hay recuerdos. Podéis guardar aquí vuestro primer momento.</p></div>';
+            grid.innerHTML = '<div class="memory-empty"><span>♡</span><p>Todavía no hay recuerdos. Pueden guardar aquí su primer momento.</p></div>';
             return;
         }
         grid.innerHTML = memories.map((item, index) => `
             <button class="memory-card" data-index="${index}" aria-label="Abrir ${escapeHTML(item.title)}">
                 <span class="memory-thumb">
-                    ${String(item.media_type).startsWith('video/')
+                    ${item.media_type === 'video'
                         ? '<span class="memory-play">▶</span><span class="memory-video-label">VÍDEO</span>'
                         : `<img src="${item.url}" alt="">`}
                 </span>
@@ -105,7 +105,7 @@
         const description = document.getElementById('memory-description').value.trim();
         if (!file || !title) return;
         if (!ALLOWED.includes(file.type)) {
-            errorBox.textContent = 'Ese formato no está permitido.';
+            errorBox.textContent = 'Ese formato no es compatible.';
             return;
         }
         if (file.size > MAX_FILE_SIZE) {
@@ -122,13 +122,13 @@
         });
         if (uploadError) {
             console.error('Memory upload:', uploadError);
-            errorBox.textContent = 'No se pudo subir el archivo. Comprueba los permisos de Storage.';
+            errorBox.textContent = 'No se pudo subir el archivo. Revisa los permisos de Storage.';
             submit.disabled = false;
             submit.textContent = 'Guardar recuerdo';
             return;
         }
         const { error: insertError } = await client.from('memories').insert({
-            title, description, storage_path:path, media_type:file.type, author_id:window.currentUser.id
+            title, description, storage_path:path, media_type:(file.type === 'image/gif' ? 'gif' : (file.type.startsWith('video/') ? 'video' : 'image')), author_id:window.currentUser.id
         });
         if (insertError) {
             console.error('Memory record:', insertError);
