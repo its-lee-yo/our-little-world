@@ -28,7 +28,8 @@
             return;
         }
 
-        const canEdit = window.currentUser?.id === LEITO_ID;
+        const currentEmail = (window.currentUser?.email || '').trim().toLowerCase();
+        const canEdit = currentEmail === 'leo04ru@icloud.com' || window.currentUser?.id === LEITO_ID;
         root().innerHTML = `
             <section class="daily-wall">
                 <div class="daily-kicker">UN MENSAJE PARA NOSOTROS</div>
