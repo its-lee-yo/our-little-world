@@ -22,7 +22,7 @@ async function verifyAccess(user) {
 
     if (error || !profile) {
         await supabaseClient.auth.signOut();
-        errorMessage.textContent = 'You do not have access to this world.';
+        errorMessage.textContent = 'No tienes permiso para entrar a este espacio.';
         return false;
     }
 
@@ -35,7 +35,7 @@ form.addEventListener('submit', async (event) => {
 
     errorMessage.textContent = '';
     loginButton.disabled = true;
-    loginButton.textContent = 'ENTERING...';
+    loginButton.textContent = 'ENTRANDO...';
 
     const email = emailInput.value.trim();
     const password = passwordInput.value;
@@ -55,15 +55,15 @@ form.addEventListener('submit', async (event) => {
 
         if (!accessGranted) {
             loginButton.disabled = false;
-            loginButton.textContent = 'ENTER OUR WORLD';
+            loginButton.textContent = 'ENTRAR A NUESTRO MUNDO';
         }
 
     } catch (error) {
         errorMessage.textContent =
-            'Incorrect email or password. Try again.';
+            'El correo o la contraseña no son correctos. Inténtalo de nuevo.';
 
         loginButton.disabled = false;
-        loginButton.textContent = 'ENTER OUR WORLD';
+        loginButton.textContent = 'ENTRAR A NUESTRO MUNDO';
     }
 });
 
