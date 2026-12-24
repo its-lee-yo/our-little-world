@@ -1,0 +1,19 @@
+/* MURO DIARIO */
+.daily-wall{max-width:560px;margin:0 auto;text-align:center;padding:8px 0 18px}
+.daily-kicker{font-size:9px;letter-spacing:2px;color:#a66a80}
+.daily-ornament{margin:18px 0;color:#b8758d;font-size:13px;letter-spacing:4px}
+.daily-wall h2{font:500 27px 'Playfair Display',serif;color:#242024;margin-bottom:20px}
+.daily-note{background:#fbf0f3;border:1px solid #e8d2da;padding:27px 24px;min-height:145px;text-align:left;color:#494149;font:15px/1.9 'Playfair Display',serif;white-space:normal;overflow-wrap:anywhere;box-shadow:4px 4px 0 rgba(50,30,40,.07)}
+.daily-date{margin:13px 0 18px;text-align:right;font-size:10px;color:#8b7b82}
+.daily-edit,.daily-save{border:1px solid #242024;background:#242024;color:#fffafa;padding:10px 15px;font-size:11px}
+.daily-edit:hover,.daily-save:hover{background:#b8758d;border-color:#b8758d}
+.daily-form{text-align:left;margin-top:18px;padding:17px;background:#f7e9ed;border:1px solid #ead9df}
+.daily-form label{display:block;font-size:10px;font-weight:700;letter-spacing:1px;margin-bottom:8px}
+.daily-form textarea{width:100%;resize:vertical;padding:12px;border:1px solid #d8c6cd;background:#fffafa;color:#242024;font:13px/1.6 'DM Sans',sans-serif}
+.daily-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.daily-actions button{padding:9px 13px;font-size:11px}
+.daily-cancel{border:1px solid #d8c6cd;background:#fffafa;color:#242024}
+.daily-error{font-size:11px;color:#a33b58;margin-top:8px}
+.daily-loading,.daily-empty{text-align:center;padding:30px 12px;color:#777078;font-size:12px}
+.daily-empty h2{font:500 23px 'Playfair Display',serif;color:#242024;margin-bottom:9px}
+@media(max-width:600px){.daily-wall{padding-top:2px}.daily-note{padding:21px 17px;font-size:14px}.daily-wall h2{font-size:24px}}
