@@ -95,13 +95,13 @@ function updateDateTime() {
     const now = new Date();
 
     document.getElementById('desktop-clock').textContent =
-        now.toLocaleTimeString('en-GB', {
+        now.toLocaleTimeString('es-ES', {
             hour: '2-digit',
             minute: '2-digit'
         });
 
     document.getElementById('desktop-date').textContent =
-        now.toLocaleDateString('en-GB', {
+        now.toLocaleDateString('es-ES', {
             day: 'numeric',
             month: 'long',
             year: 'numeric'
@@ -221,7 +221,7 @@ document.getElementById('notification-button')
                             <p>${escapeHTML(item.body || '')}</p>
                             <small>
                                 ${new Date(item.created_at)
-                                    .toLocaleDateString('en-GB')}
+                                    .toLocaleDateString('es-ES')}
                             </small>
                         </article>
                     `).join('')}
