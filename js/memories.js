@@ -133,7 +133,10 @@
         if (insertError) {
             console.error('Memory record:', insertError);
             await client.storage.from(BUCKET).remove([path]);
-            errorBox.textContent = 'El archivo se subió, pero no se pudo guardar el recuerdo. Comprueba memories.sql.';
+            const details = [insertError.code, insertError.message, insertError.details, insertError.hint]
+                .filter(Boolean).join(' — ');
+            errorBox.textContent = 'Supabase: ' + (details || 'Error desconocido al guardar el registro.');
+
             submit.disabled = false;
             submit.textContent = 'Guardar recuerdo';
             return;
