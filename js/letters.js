@@ -14,7 +14,7 @@
 
     const content = () => document.getElementById('window-content');
 
-    const formatDate = value => new Date(value).toLocaleString('en-GB', {
+    const formatDate = value => new Date(value).toLocaleString('es-ES', {
         day: 'numeric', month: 'long', year: 'numeric',
         hour: '2-digit', minute: '2-digit'
     });
