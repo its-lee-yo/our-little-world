@@ -68,8 +68,15 @@ async function initializeDesktop() {
 
     currentProfile = profile;
 
+    // Use the verified Supabase Auth UID as the source of identity.
+    // This avoids swapped or outdated display_name values in profiles.
+    const displayNames = {
+        'c101f0b2-2d18-4387-9b9d-48cf9aceb3fa': 'Leito',
+        'e6727462-6b6f-4682-89db-fed01a295d2c': 'Rubi'
+    };
+    const correctName = displayNames[currentUser.id] || profile.display_name || 'friend';
     document.getElementById('welcome-name').textContent =
-        `Welcome home, ${profile.display_name}.`;
+        `Welcome home, ${correctName}.`;
 
     if (profile.role === 'admin') {
         document.getElementById('admin-link').hidden = false;
