@@ -68,26 +68,36 @@ async function initializeDesktop() {
 
     currentProfile = profile;
 
-    // Determine the display identity from the exact authenticated email first,
-    // then fall back to the verified Auth UID.
+    // Match each login email to its expected Auth UID. Never guess a person's
+    // identity from the profile display name.
     const normalizedEmail = (currentUser.email || '').trim().toLowerCase();
-    const identityByEmail = {
-        'leo04ru@icloud.com': { name: 'Leito', greeting: 'Bienvenido' }
-    };
-    const identityById = {
-        'c101f0b2-2d18-4387-9b9d-48cf9aceb3fa': { name: 'Leito', greeting: 'Bienvenido' },
-        'e6727462-6b6f-4682-89db-fed01a295d2c': { name: 'Rubi', greeting: 'Bienvenida' }
+    const knownAccounts = {
+        'leo04ru@icloud.com': {
+            id: 'c101f0b2-2d18-4387-9b9d-48cf9aceb3fa',
+            name: 'Leito',
+            greeting: 'Bienvenido'
+        },
+        'rubipromax0102@gmail.com': {
+            id: 'e6727462-6b6f-4682-89db-fed01a295d2c',
+            name: 'Rubi',
+            greeting: 'Bienvenida'
+        }
     };
 
-    const identity = identityByEmail[normalizedEmail] || identityById[currentUser.id] || {
-        name: profile.display_name || 'invitado/a',
-        greeting: 'Bienvenido/a'
-    };
+    const identity = knownAccounts[normalizedEmail];
+
+    if (!identity || identity.id !== currentUser.id) {
+        console.error('Cuenta no reconocida o UID/email no coinciden:', {
+            email: normalizedEmail,
+            userId: currentUser.id
+        });
+        await client.auth.signOut();
+        window.location.replace('login.html?error=identity');
+        return;
+    }
 
     document.getElementById('welcome-name').textContent =
-        identity.name === 'Leito' || identity.name === 'Rubi'
-            ? `${identity.greeting}, ${identity.name}.`
-            : `${identity.greeting} a casa, ${identity.name}.`;
+        `${identity.greeting}, ${identity.name}.`;
 
     if (profile.role === 'admin') {
         document.getElementById('admin-link').hidden = false;
@@ -205,9 +215,9 @@ document.getElementById('notification-button')
 
         if (error) {
             openApplication('daily');
-            windowTitle.textContent = 'Notifications';
+            windowTitle.textContent = 'Notificaciones';
             windowContent.innerHTML =
-                '<p>Could not load notifications.</p>';
+                '<p>No se pudieron cargar las notificaciones.</p>';
             return;
         }
 
@@ -215,8 +225,8 @@ document.getElementById('notification-button')
 
         if (!data || data.length === 0) {
             windowContent.innerHTML = `
-                <h2>Your inbox is empty.</h2>
-                <p>There are no notifications yet.</p>
+                <h2>Tu bandeja está vacía.</h2>
+                <p>Todavía no tienes notificaciones.</p>
             `;
         } else {
             windowContent.innerHTML = `
