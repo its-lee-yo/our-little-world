@@ -21,9 +21,14 @@
 
     async function render() {
         currentUser = window.currentUser;
-        if (!currentUser) return;
+        const panel = content();
 
-        content().innerHTML = `
+        if (!panel) {
+            console.error('Letters: window-content element was not found.');
+            return;
+        }
+
+        panel.innerHTML = `
             <div class="letters-heading">
                 <div><h2>Our letters</h2><p>A little place for the words we want to keep.</p></div>
                 <button class="letters-compose" id="compose-letter">Write a letter</button>
@@ -35,13 +40,26 @@
             <div id="letters-list"><p>Loading letters...</p></div>
         `;
 
-        content().querySelectorAll('[data-tab]').forEach(button => {
+        if (!client) {
+            document.getElementById('letters-list').innerHTML =
+                '<p>Supabase is not connected. Please refresh the page.</p>';
+            return;
+        }
+
+        if (!currentUser) {
+            document.getElementById('letters-list').innerHTML =
+                '<p>Your session is still loading. Please close this window and try again.</p>';
+            return;
+        }
+
+        panel.querySelectorAll('[data-tab]').forEach(button => {
             button.addEventListener('click', () => {
-                content().querySelectorAll('[data-tab]').forEach(tab => tab.classList.remove('active'));
+                panel.querySelectorAll('[data-tab]').forEach(tab => tab.classList.remove('active'));
                 button.classList.add('active');
                 loadLetters(button.dataset.tab);
             });
         });
+
         document.getElementById('compose-letter').addEventListener('click', showComposer);
         await loadLetters('inbox');
     }
